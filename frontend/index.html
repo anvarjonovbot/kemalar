@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarixi Mashhur Kemalar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-100 antialiased pb-12">
+
+    <header class="relative py-16 text-center overflow-hidden">
+        <div class="absolute inset-0 opacity-10 bg-[url('https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=1200&q=80')] bg-cover bg-center"></div>
+        <div class="relative z-10 max-w-4xl mx-auto px-4">
+            <span class="text-blue-400 font-semibold tracking-wider uppercase text-sm bg-blue-500/10 px-3 py-1 rounded-full border border-blue-500/20">Dengiz Floti API</span>
+            <h1 class="text-4xl md:text-6xl font-extrabold mt-4 tracking-tight bg-gradient-to-r from-white via-blue-200 to-blue-400 bg-clip-text text-transparent">
+                Tarixdagi 10 Ta Mashhur Kema
+            </h1>
+            <p class="mt-4 text-base md:text-lg text-slate-400 max-w-2xl mx-auto">
+                FastAPI orqali Render serveridan yuklab olingan kemalarning modeli, tarixi va rasmlari jamlangan jonli ko'rgazma.
+            </p>
+        </div>
+    </header>
+
+    <div id="loader" class="flex flex-col items-center justify-center my-20">
+        <div class="w-16 h-16 border-4 border-blue-400 border-t-transparent rounded-full animate-spin"></div>
+        <p class="mt-4 text-slate-400 animate-pulse">Kemalar floti yuklanmoqda...</p>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-4 md:px-8">
+        <div id="kemalar-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 hidden">
+            </div>
+    </main>
+
+    <footer class="text-center mt-20 text-sm text-slate-500 border-t border-slate-800/60 pt-6">
+        <p>© 2026 Kemalar API Proyekti. Barcha huquqlar himoyalangan.</p>
+    </footer>
+
+    <script>
+        // API manzili (Sizning Render'dagi silkangiz)
+        const API_URL = "https://kemalar.onrender.com";
+
+        // Unsplash'dan kema rasmlari (Agar siz yozgan rasmlar xato bo'lsa yoki ishlamasa o'rniga o'tadi)
+        const zaxiraRasmlar = [
+            "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=600&q=80",
+            "https://images.unsplash.com/photo-1569263979104-865ab7cd8d13?auto=format&fit=crop&w=600&q=80",
+            "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=600&q=80",
+            "https://images.unsplash.com/photo-1511316695145-4992006ffddb?auto=format&fit=crop&w=600&q=80",
+            "https://images.unsplash.com/photo-1507682531662-421b17d47af3?auto=format&fit=crop&w=600&q=80"
+        ];
+
+        async function kemalarniOlibKel() {
+            const loader = document.getElementById('loader');
+            const container = document.getElementById('kemalar-container');
+
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error("API dan ma'lumot olishda xatolik yuz berdi");
+                
+                const kemalar = await response.json();
+
+                // Konteynerni tozalash
+                container.innerHTML = "";
+
+                kemalar.forEach((kema, index) => {
+                    // Agar API dagi rasm linki 'example.com' bo'lsa, chiroyli chiqishi uchun zaxira rasmdan foydalanamiz
+                    const rasmUrl = kema.rasmi.includes('example.com') 
+                        ? zaxiraRasmlar[index % zaxiraRasmlar.length] 
+                        : kema.rasmi;
+
+                    const kemaKartasi = `
+                        <div class="bg-slate-900/60 backdrop-blur-md border border-slate-800 rounded-2xl overflow-hidden shadow-2xl hover:shadow-blue-500/10 hover:border-blue-500/40 transition-all duration-300 transform hover:-translate-y-2 flex flex-col h-full">
+                            
+                            <div class="relative h-56 overflow-hidden group">
+                                <img src="${rasmUrl}" alt="${kema.nomi}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                <div class="absolute top-4 left-4 bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg">
+                                    ID: #${kema.id}
+                                </div>
+                            </div>
+
+                            <div class="p-6 flex flex-col flex-grow">
+                                <h3 class="text-2xl font-bold text-white mb-2 tracking-tight group-hover:text-blue-400 transition-colors">
+                                    ${kema.nomi}
+                                </h3>
+                                
+                                <span class="inline-block text-xs font-medium text-blue-300 bg-blue-900/40 border border-blue-800 px-2.5 py-1 rounded-md mb-4 w-max">
+                                    🚀 ${kema.modeli}
+                                </span>
+
+                                <p class="text-sm text-slate-400 leading-relaxed flex-grow line-clamp-4 hover:line-clamp-none transition-all duration-300">
+                                    ${kema.tarixi}
+                                </p>
+                            </div>
+                        </div>
+                    `;
+                    container.innerHTML += kemaKartasi;
+                });
+
+                // Loader yashiriladi va kartalar ko'rsatiladi
+                loader.classList.add('hidden');
+                container.classList.remove('hidden');
+
+            } catch (xato) {
+                console.error(xato);
+                loader.innerHTML = `
+                    <p class="text-red-400 bg-red-950/40 border border-red-900 px-6 py-3 rounded-xl max-w-md text-center">
+                        ❌ Xatolik yuz berdi: Serverga ulanib bo'lmadi yoki Render hozir "uyqu" rejimida. Iltimos sahifani yangilang!
+                    </p>
+                `;
+            }
+        }
+
+        // Sahifa yuklanishi bilan funksiyani chaqiramiz
+        window.addEventListener('DOMContentLoaded', kemalarniOlibKel);
+    </script>
+</body>
+</html>
